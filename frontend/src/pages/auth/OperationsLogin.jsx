@@ -23,7 +23,7 @@ function OperationsLogin() {
   return <AuthLayout title="Operations Login" subtitle="Manage ShipTrack shipments and drivers">
     {error && <p className="error-message" role="alert">{error}</p>}
     <form className="auth-form" noValidate onSubmit={handleLogin}>
-      <ValidatedField id="ops-email" name="email" label="Email" type="email" value={email} onChange={(event) => { setEmail(event.target.value); validation.changeField("email", event.target.value); }} onBlur={validation.blurField} error={validation.errors.email} placeholder="name@example.test disabled={loading} autoComplete="username" />
+      <ValidatedField id="ops-email" name="email" label="Email" type="email" value={email} onChange={(event) => { setEmail(event.target.value); validation.changeField("email", event.target.value); }} onBlur={validation.blurField} error={validation.errors.email} placeholder="name@example.test" disabled={loading} autoComplete="username" />
       <ValidatedField id="ops-password" name="password" label="Password" type="password" value={password} onChange={(event) => { setPassword(event.target.value); validation.changeField("password", event.target.value); }} onBlur={validation.blurField} error={validation.errors.password} placeholder="Enter your password" disabled={loading} autoComplete="current-password" />
       <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in…" : "Login to Operations"}</button>
     </form>

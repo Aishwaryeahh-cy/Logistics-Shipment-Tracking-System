@@ -31,10 +31,11 @@ const validCoordinates = (coordinates) => coordinates &&
     Number.isFinite(coordinates.lng) && coordinates.lng >= -180 && coordinates.lng <= 180;
 
 const normalizedCity = (city) => {
-    const normalized = String(city || "").toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g, "");
-    // Bengaluru and Bangalore are commonly used interchangeably, including in
-    // reverse-geocoder results such as "Bengaluru, Karnataka".
-    return normalized.replace(/bengaluru|bangalore/g, "bangalore");
+    const normalized = String(city || "")
+        .toLocaleLowerCase("en-IN")
+        .replace(/[^a-z0-9]+/g, "");
+    // Bengaluru, Bangalore, and common misspelling Banglore refer to the same city.
+    return normalized.replace(/bengaluru|bangalore|banglore|bengalure/g, "bangalore");
 };
 
 const locationProblems = (driver, now = Date.now()) => {

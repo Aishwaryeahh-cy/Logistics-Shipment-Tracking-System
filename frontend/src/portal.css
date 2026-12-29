@@ -296,6 +296,7 @@
 .operations-shipment { padding:clamp(16px,2.2vw,24px); }
 .operations-controls { gap:var(--space-4); grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); }
 .operations-controls label,.driver-shipment-actions label { display:grid; gap:var(--space-2); min-width:0; }
+.ops-control-field { display:grid; gap:var(--space-2); min-width:0; align-self:start; }
 .shipment-table-wrapper,.table-wrap { max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; border:1px solid #dce4ec; border-radius:var(--radius-md); background:#fff; }
 .shipment-table,.table-wrap table { min-width:720px; border-collapse:collapse; }
 .shipment-table thead,.table-wrap thead { position:sticky; top:0; z-index:1; background:#eef4f8; }
@@ -585,4 +586,590 @@
   .tracking-progress { padding: 32px; }
   .tracking-progress li { font-size: 14px; }
   .shipment-map { height: 540px; }
+}
+
+/* ==========================================================================
+   ShipTrack Logistics — SaaS UI & Responsive Polish Layer
+   Fixes mobile overflow, nav drawer clipping, double select arrows,
+   action/timeline spacing, and unifies customer, driver & ops polish.
+   ========================================================================== */
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: #f4f7fb;
+  color: #162a3d;
+  line-height: 1.5;
+}
+
+/* Consistent header, navigation & mobile drawer */
+.site-navbar {
+  background: #123a5e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 12px rgba(10, 31, 52, 0.14);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.02em;
+}
+
+.site-nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px 6px 0 0;
+  transition: color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.site-nav-links a:hover {
+  color: #d8ecff;
+}
+
+/* Fix mobile drawer clipping and overflow at 390px and smaller */
+@media (max-width: 767px) {
+  .site-navbar {
+    padding: 10px 14px;
+    gap: 12px;
+  }
+
+  .site-menu-button {
+    flex-shrink: 0;
+  }
+
+  .site-brand {
+    justify-content: center;
+    font-size: 19px;
+    min-width: 0;
+  }
+
+  .site-mobile-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    width: min(84vw, 310px);
+    max-width: calc(100vw - 32px);
+    height: 100dvh;
+    padding: 18px 16px;
+    margin: 0;
+    overflow-y: auto;
+    transform: translate3d(-110%, 0, 0);
+    transition: transform 0.22s ease, visibility 0.22s ease;
+    visibility: hidden;
+    z-index: 1050;
+  }
+
+  .site-mobile-drawer.open {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+  }
+
+  .site-nav-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* Remove native double carets on all selects consistently */
+select,
+.operations-controls select,
+.driver-shipment-actions select,
+.auth-form select,
+.create-form-group select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5' fill='none' stroke='%23123a5e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+}
+
+select::-ms-expand {
+  display: none;
+}
+
+/* Dashboard section headers & links spacing */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.section-actions .view-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #d5e2ee;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #123a5e;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.section-actions .view-link:hover {
+  background: #e8f1f8;
+  border-color: #9ec0dc;
+}
+
+/* Unified SaaS card elevation & top accent on stat cards */
+.stat-card,
+.ops-stat-card {
+  position: relative;
+  border: 1px solid #dbe5ef;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(15, 38, 64, 0.05);
+  border-top: 3px solid #1c5d8c;
+}
+
+.stat-card p,
+.ops-stat-card span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b7085;
+  margin: 0 0 6px;
+}
+
+.stat-card h2,
+.ops-stat-card strong {
+  margin: 0;
+  color: #123a5e;
+  letter-spacing: -0.02em;
+}
+
+/* Keep 5-card Drivers stats grid balanced */
+.operations-page .stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 16px;
+}
+
+/* Unified status pill spacing when Delayed appears next to status */
+.shipment-status + .shipment-status {
+  margin-left: 6px;
+}
+
+/* Clean rounded SaaS surfaces */
+.dashboard-section,
+.pending-drivers-panel,
+.operations-shipment,
+.driver-shipment-card,
+.profile-card,
+.create-shipment-form,
+.tracking-result,
+.auth-card,
+.quick-actions,
+.shipment-card {
+  border-color: #dbe5ef;
+  box-shadow: 0 2px 12px rgba(15, 38, 64, 0.05);
+}
+
+.profile-page {
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+.profile-page > header {
+  margin-bottom: 24px;
+}
+
+.profile-page > header h1 {
+  margin: 4px 0 6px;
+  color: #123a5e;
+}
+
+.profile-page > header p {
+  margin: 0;
+  color: #5b7085;
+}
+
+.profile-card {
+  padding: clamp(20px, 3vw, 28px);
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.profile-card h2 {
+  margin: 0 0 18px;
+  color: #123a5e;
+  font-size: 19px;
+}
+
+/* Public tracking page overflow protection, route cards & timeline */
+.track-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 40px) clamp(14px, 3vw, 32px);
+}
+
+.track-page-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.track-page h1 {
+  margin: 0 0 8px;
+  color: #123a5e;
+}
+
+.track-page-content > p {
+  margin: 0 0 20px;
+  color: #5b7085;
+}
+
+.tracking-result {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 16px;
+}
+
+.tracking-summary {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e7edf4;
+}
+
+.tracking-summary h2 {
+  margin: 4px 0 0;
+  color: #123a5e;
+  word-break: break-word;
+}
+
+.tracking-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 18px;
+  margin: 20px 0;
+  padding: 16px 18px;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.tracking-route div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.tracking-route small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.tracking-route strong {
+  color: #123a5e;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.tracking-route-arrow {
+  color: #1c5d8c;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tracking-route-current {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+/* Mobile & Tablet vertical progress timeline (< 1024px) */
+@media (max-width: 1023px) {
+  .tracking-progress {
+    margin-top: 24px;
+    padding: 18px;
+    border: 1px solid #dbe5ef;
+    border-radius: 12px;
+    background: #f8fbff;
+  }
+
+  .tracking-progress h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+    color: #123a5e;
+  }
+
+  .tracking-progress ol {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: progress-step;
+  }
+
+  .tracking-progress li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    counter-increment: progress-step;
+  }
+
+  .tracking-progress li::before {
+    content: counter(progress-step);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .tracking-progress li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 28px;
+    width: 2px;
+    height: 14px;
+    background: #dbe5ef;
+  }
+
+  .tracking-progress li.completed {
+    color: #145c35;
+    font-weight: 700;
+  }
+
+  .tracking-progress li.completed::before {
+    border-color: #15803d;
+    background: #e4f5ea;
+    color: #145c35;
+  }
+
+  .tracking-progress li.completed::after {
+    background: #53a977;
+  }
+}
+
+/* Tracking event history cards */
+.tracking-events {
+  margin-top: 26px;
+}
+
+.tracking-events h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: #123a5e;
+}
+
+.tracking-events ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracking-events li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  border: 1px solid #dbe5ef;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.tracking-events li time {
+  color: #475569;
+  font-size: 13px;
+}
+
+.tracking-events li span:not(.shipment-status) {
+  color: #64748b;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tracking-refresh-note {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: #5b7085;
+}
+
+.tracking-status-dot.live {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.tracking-status-dot.stopped {
+  color: #64748b;
+  font-weight: 700;
+}
+
+/* Map stacking and responsive sizing */
+.shipment-map {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 380px;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e8eef4;
+}
+
+@media (max-width: 640px) {
+  .tracking-route {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .tracking-route-arrow {
+    transform: rotate(90deg);
+    justify-self: start;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .shipment-map {
+    height: 300px;
+  }
+
+  .tracking-search {
+    flex-direction: column;
+  }
+
+  .tracking-search input,
+  .tracking-search button {
+    width: 100%;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .shipment-table-wrapper {
+    max-width: 100%;
+  }
+}
+
+/* Auth card subtle polish */
+.auth-page {
+  background: radial-gradient(circle at top right, #e8f1f9 0%, #f4f7fb 52%);
+}
+
+.auth-card {
+  border-radius: 16px;
+  border: 1px solid #dbe5ef;
+}
+
+.login-header h1 {
+  color: #123a5e;
+  letter-spacing: -0.025em;
+}
+
+/* Portal switcher on Customer Login homepage */
+.portal-switcher {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.portal-switcher-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.portal-switcher-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.portal-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #d5e2ee;
+  border-radius: 9px;
+  background: #f8fbff;
+  color: #123a5e;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.portal-pill:hover {
+  background: #e8f1f8;
+  border-color: #9ec0dc;
+}
+
+.portal-pill.active {
+  background: #123a5e;
+  border-color: #123a5e;
+  color: #ffffff;
+}
+
+.tracking-gps-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+@media (max-width: 420px) {
+  .portal-switcher-grid {
+    grid-template-columns: 1fr;
+  }
 }

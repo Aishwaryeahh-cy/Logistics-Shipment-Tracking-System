@@ -56,7 +56,7 @@ function FitRoute({ route, origin, destination }) {
   return null;
 }
 
-function MovingMarker({ position }) {
+function MovingMarker({ position, label }) {
   const markerRef = useRef(null);
   const [mountPosition] = useState(position);
   const map = useMap();
@@ -80,7 +80,7 @@ function MovingMarker({ position }) {
     map.panTo(position, { animate: true, duration: 0.9 });
     return () => cancelAnimationFrame(frame);
   }, [position, map]);
-  return <Marker ref={markerRef} position={mountPosition}><Popup>Current vehicle location</Popup></Marker>;
+  return <Marker ref={markerRef} position={mountPosition}><Popup>{label || "Latest recorded location"}</Popup></Marker>;
 }
 
 function ShipmentMap({ shipment }) {
@@ -167,16 +167,21 @@ function ShipmentMap({ shipment }) {
         <FitRoute route={route} origin={origin} destination={destination} />
         {origin && (
           <Marker position={origin}>
-            <Popup>Origin</Popup>
+            <Popup>Origin{shipment.origin ? `: ${shipment.origin}` : ""}</Popup>
           </Marker>
         )}
         {destination && (
           <Marker position={destination}>
-            <Popup>Destination</Popup>
+            <Popup>Destination{shipment.destination ? `: ${shipment.destination}` : ""}</Popup>
           </Marker>
         )}
         {current && (
-          <MovingMarker position={current} />
+          <MovingMarker
+            position={current}
+            label={shipment.currentLocation?.accuracy != null
+              ? `Reported GPS location (${shipment.currentLocation?.city || "Coordinates"})`
+              : `Latest recorded location${shipment.currentLocation?.city ? `: ${shipment.currentLocation.city}` : ""}`}
+          />
         )}
         {completedRoute.length > 1 && (
           <Polyline positions={completedRoute} pathOptions={{ color: "#15803d", weight: 6 }} />
@@ -186,7 +191,9 @@ function ShipmentMap({ shipment }) {
         )}
       </MapContainer>
       {!origin || !destination ? (
-        <p className="map-note">Route coordinates are not available yet.</p>
+        <p className="map-note">
+          Route coordinates are missing or invalid for {!origin && !destination ? "origin and destination" : !origin ? "origin" : "destination"}.
+        </p>
       ) : null}
     </div>
   );

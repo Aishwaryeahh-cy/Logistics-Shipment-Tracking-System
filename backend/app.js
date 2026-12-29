@@ -5,6 +5,7 @@ const authRoutes = require("./routes/authRoutes");
 const shipmentRoutes = require("./routes/shipmentRoutes");
 const trackingRoutes = require("./routes/trackingRoutes");
 const driverRoutes = require("./routes/driverRoutes");
+const assistantRoutes = require("./routes/assistantRoutes");
 
 const app = express();
 
@@ -44,5 +45,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/shipments", shipmentRoutes);
 app.use("/api/tracking", trackingRoutes);
 app.use("/api/drivers", driverRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 module.exports = app;

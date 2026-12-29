@@ -5,9 +5,18 @@ let lastRequestAt = 0;
 let geocodingQueue = Promise.resolve();
 const reverseGeocodeCache = new Map();
 
+const normalizeGeocodeQuery = (address) => String(address || "")
+    .trim()
+    .replace(/\bbanglore\b/gi, "Bengaluru")
+    .replace(/\bbangalor\b/gi, "Bengaluru")
+    .replace(/\bbengalure\b/gi, "Bengaluru")
+    .replace(/\bhydrabad\b/gi, "Hyderabad")
+    .replace(/\bmumbaii\b/gi, "Mumbai");
+
 const geocodeAddress = async (address) => {
+    const query = normalizeGeocodeQuery(address);
     const url = new URL("https://nominatim.openstreetmap.org/search");
-    url.searchParams.set("q", address);
+    url.searchParams.set("q", query);
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("limit", "1");
 

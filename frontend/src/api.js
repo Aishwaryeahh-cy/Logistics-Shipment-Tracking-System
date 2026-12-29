@@ -87,6 +87,11 @@ export const API_ENDPOINTS = {
     GET_ALL: "/drivers",
     GET_BY_ID: (id) => `/drivers/${encode(id)}`,
     UPDATE: (id) => `/drivers/${encode(id)}`
+  },
+  ASSISTANT: {
+    STATUS: "/assistant/status",
+    VERIFY: "/assistant/verify",
+    CHAT: "/assistant/chat"
   }
 };
 
@@ -151,6 +156,13 @@ export const getAvailableDrivers = async (shipmentId, options) => {
   const response = await apiClient.get(API_ENDPOINTS.SHIPMENTS.AVAILABLE_DRIVERS(shipmentId), options);
   return Array.isArray(response.data) ? response.data.filter(Boolean) : [];
 };
+export const getAvailableDriversWithMeta = async (shipmentId, options) => {
+  const response = await apiClient.get(API_ENDPOINTS.SHIPMENTS.AVAILABLE_DRIVERS(shipmentId), options);
+  return {
+    drivers: Array.isArray(response.data) ? response.data.filter(Boolean) : [],
+    meta: response.meta || null
+  };
+};
 export const getDriverSummaries = async (options) => {
   const response = await apiClient.get(API_ENDPOINTS.DRIVERS.SUMMARY, options);
   return response.data || [];
@@ -171,6 +183,29 @@ export const assignDriver = async (shipmentId, driverId, options) => {
   const response = await apiClient.put(
     API_ENDPOINTS.SHIPMENTS.ASSIGN(shipmentId),
     { driverId },
+    options
+  );
+  return response.data;
+};
+
+export const getAssistantStatus = async (options) => {
+  const response = await apiClient.get(API_ENDPOINTS.ASSISTANT.STATUS, options);
+  return response.data;
+};
+
+export const verifyAssistantShipment = async (shipmentId, options) => {
+  const response = await apiClient.post(
+    API_ENDPOINTS.ASSISTANT.VERIFY,
+    { shipmentId },
+    options
+  );
+  return response.data;
+};
+
+export const sendAssistantMessage = async (payload, options) => {
+  const response = await apiClient.post(
+    API_ENDPOINTS.ASSISTANT.CHAT,
+    payload,
     options
   );
   return response.data;

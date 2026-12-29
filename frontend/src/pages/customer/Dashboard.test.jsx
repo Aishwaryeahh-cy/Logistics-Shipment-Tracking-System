@@ -5,7 +5,10 @@ import { getShipments } from "../../api";
 import Dashboard from "./Dashboard";
 
 vi.mock("../../api", () => ({
-  getShipments: vi.fn()
+  getShipments: vi.fn(),
+  getAssistantStatus: vi.fn().mockResolvedValue({ mode: "fallback", provider: "backend-rules", llmConfigured: false }),
+  verifyAssistantShipment: vi.fn(),
+  sendAssistantMessage: vi.fn()
 }));
 
 describe("customer dashboard", () => {

@@ -4,6 +4,7 @@ import { getShipments } from "../../api";
 import ErrorMessage from "../../components/ErrorMessage";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import ShipmentTable from "../../components/ShipmentTable";
+import ShipTrackAssistant from "../../components/ShipTrackAssistant";
 import { isDeliveredStatus, normalizeStatus } from "../../utils/status";
 
 function Dashboard() {
@@ -93,6 +94,8 @@ function Dashboard() {
                 <StatCard title="Delivered" value={delivered} />
                 <StatCard title="Pending" value={pending} />
               </section>
+
+              <ShipTrackAssistant />
 
               <section className="dashboard-section">
                 <div className="section-header">

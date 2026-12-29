@@ -147,8 +147,17 @@ function TrackShipment() {
 
             <div className="tracking-route">
               <div><small>ORIGIN</small><strong>{shipment.origin}</strong></div>
-              <span aria-hidden="true">→</span>
+              <span className="tracking-route-arrow" aria-hidden="true">→</span>
               <div><small>DESTINATION</small><strong>{shipment.destination}</strong></div>
+              <div className="tracking-route-current">
+                <small>LATEST RECORDED LOCATION</small>
+                <strong>{shipment.currentLocation?.city || "Not available yet"}</strong>
+                <span className="tracking-gps-note">
+                  {shipment.currentLocation?.accuracy != null
+                    ? `Driver GPS reported (±${Math.round(shipment.currentLocation.accuracy)} m).`
+                    : "Live GPS tracking is unavailable until a driver shares GPS coordinates."}
+                </span>
+              </div>
             </div>
 
             <section className="tracking-progress">
@@ -189,7 +198,20 @@ function TrackShipment() {
                 </ol>
               )}
             </section>
-            <p className="tracking-refresh-note"><span aria-label="Live updates">● Live</span> · Last updated {lastUpdatedAt?.toLocaleTimeString() || "just now"} · Refreshes every 5 seconds</p>
+            <p className="tracking-refresh-note">
+              {status === "DELIVERED" || status === "CANCELLED" ? (
+                <>
+                  <span className="tracking-status-dot stopped" aria-hidden="true">●</span>{" "}
+                  Final status · Live polling stopped · Last checked{" "}
+                  {lastUpdatedAt?.toLocaleTimeString() || "just now"}
+                </>
+              ) : (
+                <>
+                  <span className="tracking-status-dot live" aria-label="Live updates">● Live</span>{" "}
+                  · Last updated {lastUpdatedAt?.toLocaleTimeString() || "just now"} · Refreshes every 5 seconds
+                </>
+              )}
+            </p>
           </section>
         )}
         <p className="track-login-link"><button type="button" className="text-button" onClick={() => {

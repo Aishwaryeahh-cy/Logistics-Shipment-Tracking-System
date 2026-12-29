@@ -168,11 +168,27 @@ const getAvailableDrivers = async (req, res) => {
         const assignedId = shipment.assignedDriver?.toString() || "";
         const available = [];
         const debug = [];
+        let pendingCount = 0;
+        const reasonCounts = new Map();
+        const recordReason = (reason) => {
+            if (!reason) return;
+            const key = reason.startsWith("In ") && reason.includes("km from pickup")
+                ? "Outside pickup radius"
+                : reason;
+            reasonCounts.set(key, (reasonCounts.get(key) || 0) + 1);
+        };
+        if (!debugEnabled) {
+            pendingCount = await Driver.countDocuments({ approvalStatus: "PENDING" });
+        }
         for (const driver of drivers) {
+            if (debugEnabled && driver.approvalStatus === "PENDING") pendingCount += 1;
             const isAssigned = driver._id.toString() === assignedId;
             const eligibility = isAssigned
                 ? { eligible: true, distanceKm: null }
                 : await checkDriverEligibility(driver, shipment);
+            if (!eligibility.eligible && driver.approvalStatus === "APPROVED") {
+                recordReason(eligibility.reason);
+            }
             if (debugEnabled) {
                 const driverIds = [driver.id, driver.driverCode, driver._id?.toString()].filter(Boolean);
                 const assignments = await Shipment.find({ $or: [{ assignedDriver: driver._id }, { driverId: { $in: driverIds } }] })
@@ -205,7 +221,13 @@ const getAvailableDrivers = async (req, res) => {
                 });
             }
         }
-        return res.json({ success: true, count: available.length, data: available, ...(debugEnabled ? { debug } : {}) });
+        const meta = {
+            approvedCount: debugEnabled ? drivers.filter((d) => d.approvalStatus === "APPROVED").length : drivers.length,
+            pendingCount,
+            ineligibleCount: Math.max(0, (debugEnabled ? drivers.filter((d) => d.approvalStatus === "APPROVED").length : drivers.length) - available.length),
+            reasons: Array.from(reasonCounts.entries()).map(([reason, count]) => ({ reason, count }))
+        };
+        return res.json({ success: true, count: available.length, data: available, meta, ...(debugEnabled ? { debug } : {}) });
     } catch (error) {
         console.error(`[drivers/available] Failed for shipment ${req.params.id}:`, error);
         return res.status(500).json({ success: false, message: "Unable to load drivers at this shipment's origin." });

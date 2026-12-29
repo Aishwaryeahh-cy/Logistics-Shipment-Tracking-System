@@ -41,12 +41,21 @@ function Login() {
   return <AuthLayout title="Welcome Back" subtitle="Customer Login">
     {error && <div className="error-message" role="alert">{error}</div>}
     <form className="auth-form" noValidate onSubmit={handleLogin}>
-      <ValidatedField id="login-email" name="email" label="Email" type="email" autoComplete="username" value={values.email} placeholder="name@example.test disabled={loading} error={validation.errors.email} onChange={(event) => change("email", event.target.value)} onBlur={validation.blurField} />
+      <ValidatedField id="login-email" name="email" label="Email" type="email" autoComplete="username" value={values.email} placeholder="name@example.test" disabled={loading} error={validation.errors.email} onChange={(event) => change("email", event.target.value)} onBlur={validation.blurField} />
       <ValidatedField id="login-password" name="password" label="Password" type="password" autoComplete="current-password" value={values.password} placeholder="Example@123" hint="At least 8 characters, one letter and one number" disabled={loading} error={validation.errors.password} onChange={(event) => change("password", event.target.value)} onBlur={validation.blurField} />
       <p className="forgot-link"><Link to="/forgot-password">Forgot password?</Link></p>
       <button type="submit" className="login-button" disabled={loading}>{loading ? "Logging in…" : "Login"}</button>
     </form>
     <p className="auth-footer">Don’t have an account? <Link to="/signup">Sign up</Link></p>
+    <nav className="portal-switcher" aria-label="ShipTrack portals">
+      <p className="portal-switcher-title">ShipTrack Portals</p>
+      <div className="portal-switcher-grid">
+        <Link to="/" className="portal-pill active">Customer Portal</Link>
+        <Link to="/driver-login" className="portal-pill">Driver Portal</Link>
+        <Link to="/operations-login" className="portal-pill">Operations/Admin Portal</Link>
+        <Link to="/track" className="portal-pill">Public Track Shipment</Link>
+      </div>
+    </nav>
   </AuthLayout>;
 }
 export default Login;

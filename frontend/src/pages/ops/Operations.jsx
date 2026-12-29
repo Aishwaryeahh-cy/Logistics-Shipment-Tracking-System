@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   API_ENDPOINTS,
   apiClient,
@@ -186,9 +187,10 @@ function Operations() {
   const decideDriver = async (driver, decision) => {
     try {
       await reviewDriver(driver._id || driver.id, decision);
-      const [, pending] = await fetchOperationsData();
-      setPendingDrivers(pending);
-      setMessage(`Driver ${driver.name} ${decision === "approve" ? "approved" : "rejected"}.`);
+      const [shipmentData, pending] = await fetchOperationsData();
+      setShipments(Array.isArray(shipmentData) ? shipmentData : []);
+      setPendingDrivers(Array.isArray(pending) ? pending : []);
+      setMessage(`Driver ${driver.name} ${decision === "approve" ? "approved" : "rejected"}. Eligible driver lists refreshed.`);
     } catch (reviewError) { setToast(reviewError.message); }
   };
 
@@ -300,9 +302,10 @@ function Operations() {
                         <div className="delay-reason-row"><label htmlFor={`ops-delay-${id}`}>Delay reason<input id={`ops-delay-${id}`} aria-invalid={Boolean(delayErrors[id])} aria-describedby={delayErrors[id] ? `ops-delay-error-${id}` : `ops-delay-hint-${id}`} value={delayReasons[id] ?? shipment.delayReason ?? ""} onChange={(event) => { const value = event.target.value; setDelayReasons((current) => ({ ...current, [id]: value })); setDelayErrors((current) => ({ ...current, [id]: value.length > 500 ? "Delay reason must be 500 characters or fewer." : "" })); }} /></label>{delayErrors[id] ? <span className="field-error" id={`ops-delay-error-${id}`}>{delayErrors[id]}</span> : <span className="field-hint" id={`ops-delay-hint-${id}`}>Up to 500 characters</span>}
                           <button type="button" className="secondary-button" disabled={updatingId === id || Boolean(delayErrors[id])} onClick={() => saveAction(shipment, () => apiClient.put(API_ENDPOINTS.SHIPMENTS.UPDATE(shipment.id || id), { delayReason: delayReasons[id] ?? shipment.delayReason ?? "" }))}>Save delay reason</button></div>
                         <div className="operations-controls">
-                          <label>
-                            Driver
+                          <div className="ops-control-field">
+                            <label htmlFor={`ops-driver-${id}`}>Driver</label>
                             <select
+                              id={`ops-driver-${id}`}
                               value={driverId}
                               disabled={updatingId === id || driversLoading || (!availableDrivers.length && !driverId)}
                               onChange={(event) => {
@@ -318,7 +321,12 @@ function Operations() {
                               ))}
                             </select>
                             {eligibleDrivers[id]?.error && <span className="field-error" role="alert">{eligibleDrivers[id].error} <button type="button" className="text-button" onClick={() => retryAvailableDrivers(shipment)}>Retry</button></span>}
-                          </label>
+                            {!driversLoading && !eligibleDrivers[id]?.error && !availableDrivers.length && !driverId && (
+                              <span className="field-hint">
+                                Requires an approved driver with a recent location (within 30 min), within 30 km of {shipment.origin || "pickup"}, and no active trip. <Link to="/operations/drivers">Check Drivers</Link>
+                              </span>
+                            )}
+                          </div>
                           <label>
                             Status
                             <select
@@ -373,7 +381,7 @@ function Operations() {
                           Current location: {shipment.currentLocation?.city || "Not reported"}
                         </p>
                         </>}
-                        <details><summary>Live route map</summary><ShipmentMap shipment={shipment} /></details>
+                        <details><summary>Route map</summary><ShipmentMap shipment={shipment} /></details>
                       </article>
                     );
                   })}

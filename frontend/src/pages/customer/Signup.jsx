@@ -29,7 +29,7 @@ function Signup() {
     {error && <p className="error-message" role="alert">{error}</p>}
     <form className="auth-form" noValidate onSubmit={submit}>
       {field("name", "Full name", "text", "John Doe", "name")}
-      {field("email", "Email", "email", "name@example.test, "email")}
+      {field("email", "Email", "email", "name@example.test", "email")}
       {field("password", "Password", "password", "Example@123", "new-password")}
       {field("confirmPassword", "Confirm password", "password", "Example@123", "new-password")}
       <button type="submit" className="login-button" disabled={loading}>{loading ? "Creating account…" : "Create Account"}</button>

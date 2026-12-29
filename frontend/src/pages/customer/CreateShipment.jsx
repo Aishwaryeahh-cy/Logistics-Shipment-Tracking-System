@@ -40,6 +40,9 @@ function CreateShipment() {
         ...form,
         weight: form.weight === "" ? 0 : Number(form.weight)
       });
+      if (!shipment || !(shipment.trackingNumber || shipment.trackingId)) {
+        throw new Error("The server did not confirm a saved shipment. Please try again.");
+      }
       setCreated(shipment);
       setForm(emptyForm);
       validation.clearErrors();
@@ -66,6 +69,17 @@ function CreateShipment() {
           <span>
             Tracking number: <b>{created.trackingNumber || created.trackingId}</b>
           </span>
+          {(!created.originCoordinates || !created.destinationCoordinates) && (
+            <span>
+              Note: Map coordinates could not be resolved for{" "}
+              {!created.originCoordinates && !created.destinationCoordinates
+                ? "the origin or destination"
+                : !created.originCoordinates
+                  ? `origin "${created.origin}"`
+                  : `destination "${created.destination}"`}
+              . Double-check the city spelling or ask operations to update coordinates to enable route & ETA.
+            </span>
+          )}
           <Link to={`/track/${encodeURIComponent(created.trackingNumber || created.trackingId)}`}>
             Track this shipment
           </Link>

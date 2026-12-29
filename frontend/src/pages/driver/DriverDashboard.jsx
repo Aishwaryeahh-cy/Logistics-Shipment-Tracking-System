@@ -10,6 +10,7 @@ import { passedCheckpointIndex, currentCheckpointIndex } from "../../utils/check
 
 const driverStatuses = [
   "PICKED_UP",
+  "WAREHOUSE",
   "IN_TRANSIT",
   "OUT_FOR_DELIVERY",
   "DELIVERED"
@@ -34,17 +35,45 @@ function DriverDashboard() {
   const [liveShipmentId, setLiveShipmentId] = useState("");
   const [currentCity, setCurrentCity] = useState("");
   const [shipmentTab, setShipmentTab] = useState("active");
+  const [approvalStatus, setApprovalStatus] = useState(
+    () => localStorage.getItem("driverApprovalStatus") || "PENDING"
+  );
+  const previousApproval = useRef(approvalStatus);
 
   const fetchShipments = useCallback(
     (signal) => getShipments({ signal }),
     []
   );
 
+  const syncDriverProfile = useCallback(async (signal) => {
+    try {
+      const response = await apiClient.get(API_ENDPOINTS.AUTH.ME, { signal });
+      const liveStatus = response?.data?.approvalStatus;
+      if (liveStatus) {
+        localStorage.setItem("driverApprovalStatus", liveStatus);
+        setApprovalStatus(liveStatus);
+        const savedCity = response?.data?.currentLocation?.city || response?.data?.baseCity || "";
+        if (savedCity) {
+          setCurrentCity((current) => current || savedCity);
+        }
+        if (previousApproval.current !== "APPROVED" && liveStatus === "APPROVED") {
+          setMessage("Your driver account has been approved by operations!");
+          const refreshed = await fetchShipments(signal);
+          setShipments(Array.isArray(refreshed) ? refreshed : []);
+        }
+        previousApproval.current = liveStatus;
+      }
+      return liveStatus;
+    } catch {
+      return null;
+    }
+  }, [fetchShipments]);
+
   const retry = () => {
     setLoading(true);
     setError("");
-    fetchShipments()
-      .then((result) => {
+    Promise.all([syncDriverProfile(), fetchShipments()])
+      .then(([, result]) => {
         setShipments(result);
         setError("");
       })
@@ -54,8 +83,8 @@ function DriverDashboard() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchShipments(controller.signal)
-      .then((result) => {
+    Promise.all([syncDriverProfile(controller.signal), fetchShipments(controller.signal)])
+      .then(([, result]) => {
         if (!controller.signal.aborted) {
           setShipments(result);
           setError("");
@@ -70,7 +99,15 @@ function DriverDashboard() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [fetchShipments]);
+  }, [fetchShipments, syncDriverProfile]);
+
+  useEffect(() => {
+    if (approvalStatus !== "PENDING") return undefined;
+    const timer = window.setInterval(() => {
+      syncDriverProfile();
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [approvalStatus, syncDriverProfile]);
 
   useEffect(() => {
     shipments.forEach((shipment) => {
@@ -216,8 +253,11 @@ function DriverDashboard() {
             <StatCard label="In transit" value={inTransitCount} />
             <StatCard label="Delivered today" value={deliveredTodayCount} />
           </section>}
-          {!error && localStorage.getItem("driverApprovalStatus") === "PENDING" && (
-            <p className="page-message" role="status">Your account is awaiting approval by operations. You will see assigned shipments after approval.</p>
+          {!error && approvalStatus === "PENDING" && (
+            <p className="page-message" role="status">Your account is awaiting approval by operations. This page checks automatically and updates once approved.</p>
+          )}
+          {!error && approvalStatus === "REJECTED" && (
+            <p className="error-message" role="alert">Your driver application was rejected by operations. Please contact operations for details.</p>
           )}
           {!error && <div role="tablist" aria-label="Driver shipments" className="shipment-tabs">
             <button type="button" role="tab" aria-selected={shipmentTab === "active"} className={shipmentTab === "active" ? "active" : ""} onClick={() => setShipmentTab("active")}>Active ({activeShipments.length})</button>
@@ -270,12 +310,12 @@ function DriverDashboard() {
                   <button className="secondary-button" type="button" onClick={() => toggleLiveLocation(shipment)}>
                     {liveShipmentId === id ? "Stop live location" : "Share live location"}
                   </button>
-                  <label htmlFor={`checkpoint-${id}`}>Route checkpoint</label>
+                  <label htmlFor={`checkpoint-${id}`}>Estimated route checkpoint</label>
                   <select id={`checkpoint-${id}`} value={(() => { const points = checkpoints[id]?.data || []; const current = currentCheckpointIndex(points, shipment.currentLocation); return current >= 0 ? String(current) : ""; })()} onChange={(event) => {
                     const checkpoint = checkpoints[id]?.data?.[Number(event.target.value)];
                     if (checkpoint) changeShipment(shipment, { currentLocation: { city: checkpoint.name, coordinates: checkpoint.coordinates } });
                   }}>
-                    <option value="" disabled>{checkpoints[id]?.loading ? "Loading route…" : "Select route checkpoint"}</option>
+                    <option value="" disabled>{checkpoints[id]?.loading ? "Loading route…" : "Select estimated route waypoint"}</option>
                     {(checkpoints[id]?.data || []).map((checkpoint, index) => {
                       const current = currentCheckpointIndex(checkpoints[id]?.data, shipment.currentLocation);
                       const passed = normalizeStatus(shipment.currentStatus || shipment.status) === "ORDER_CREATED" ? -1 : passedCheckpointIndex(checkpoints[id]?.data, shipment.currentLocation);
@@ -298,9 +338,9 @@ function DriverDashboard() {
                   </div>
                 </div>
                 <details>
-                  <summary>Shipment details and live map</summary>
+                  <summary>Shipment details and map</summary>
                   <p>Package: {shipment.packageType || shipment.package?.type || "General"} · {shipment.weight || shipment.package?.weight || 0} kg</p>
-                  <p>Current location: {shipment.currentLocation?.city || "Not reported"}</p>
+                  <p>Latest recorded location: {shipment.currentLocation?.city || "Not reported"}{shipment.currentLocation?.accuracy != null ? ` (GPS ±${Math.round(shipment.currentLocation.accuracy)} m)` : " (No live GPS ping yet)"}</p>
                   <p>Estimated delivery: {formatEtaDate(shipment.estimatedDelivery)} {shipment.isDelayed && <strong className="shipment-status delayed">Delayed</strong>}</p>
                   <ShipmentMap shipment={shipment} />
                 </details>

@@ -157,9 +157,25 @@ const getMe = async (req, res) => {
             });
         }
 
+        const data = publicUser(user);
+        if (data.role === "driver" && user.driverProfile) {
+            const driver = await Driver.findById(user.driverProfile)
+                .select("approvalStatus availability status baseCity currentLocation currentLocationUpdatedAt");
+            if (driver) {
+                data.approvalStatus = driver.approvalStatus;
+                data.availability = driver.availability;
+                data.driverStatus = driver.status;
+                data.baseCity = driver.baseCity || "";
+                data.currentLocation = driver.currentLocation || null;
+                data.currentLocationUpdatedAt = driver.currentLocationUpdatedAt || null;
+            } else {
+                data.approvalStatus = "REMOVED";
+            }
+        }
+
         return res.status(200).json({
             success: true,
-            data: publicUser(user)
+            data
         });
     } catch (error) {
         return sendControllerError(res, error, "Failed to fetch user");

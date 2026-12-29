@@ -40,7 +40,7 @@ function DriverLogin() {
     <AuthLayout title="Driver Login" subtitle="Driver portal">
       {error && <p role="alert" className="error-message">{error}</p>}
       <form className="auth-form" noValidate onSubmit={submit}>
-        <ValidatedField id="driver-email" name="email" label="Email" type="email" autoComplete="username" placeholder="name@example.test value={email} onChange={(event) => change("email", event.target.value)} onBlur={validation.blurField} error={validation.errors.email} />
+        <ValidatedField id="driver-email" name="email" label="Email" type="email" autoComplete="username" placeholder="name@example.test" value={email} onChange={(event) => change("email", event.target.value)} onBlur={validation.blurField} error={validation.errors.email} />
         <ValidatedField id="driver-password" name="password" label="Password" type="password" autoComplete="current-password" placeholder="Example@123" hint="At least 8 characters, one letter and one number" value={password} onChange={(event) => change("password", event.target.value)} onBlur={validation.blurField} error={validation.errors.password} />
         <button className="login-button" type="submit" disabled={loading}>{loading ? "Logging in…" : "Login"}</button>
       </form>
